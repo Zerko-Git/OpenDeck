@@ -222,3 +222,7 @@ a.autoGap.click()
 a.magnet.click()
 assert od.dock(a.deck,probe)==probe
 print('PASS: grid, snap, immediate arrangement and undo')
+assert a.values['radius'].maximum()==a.sliders['radius'].maximum()==153
+a.values['radius'].setValue(200)
+assert a.selected['radius']==153
+assert od.migrate(dict(screen=[2264,1080],buttons=[dict(radius=500)]))['buttons'][0]['radius']==153

@@ -51,7 +51,7 @@ The [Android APK](OpenDeck.apk) is included in the repository. Open **OpenDeck**
 
 No network configuration, Wi-Fi or Android internet permission is required. The phone must be listed as `device` in `adb devices`. If it says `unauthorized`, unlock the phone and confirm the prompt. If no device appears, check the USB cable and Linux USB permissions. Some phones require a separate “Install via USB” option. You can also install the included APK manually.
 
-Android hides the status and navigation bars at startup and after rotation. Swipe from the edge to show them temporarily.
+OpenDeck stays in landscape and supports either horizontal orientation. Android hides the status and navigation bars at startup and after rotation. Swipe from the edge to show them temporarily.
 
 ## Canvas
 

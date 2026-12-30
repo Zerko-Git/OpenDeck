@@ -365,7 +365,7 @@ class Editor(QWidget):
         form.addWidget(label('Key geometry',12,DIM))
         form.addLayout(row(label('Width',12,DIM),number('w',50,5000),None,label('Height',12,DIM),number('h',50,5000)))
         form.addLayout(row(label('X',12,DIM),number('x',-9999999,9999999),None,label('Y',12,DIM),number('y',-9999999,9999999)))
-        slider('Corners','radius',0,1000)
+        slider('Corners','radius',0,MAX_RADIUS)
         self.removeImage=btn('Clear','x',lambda:self.edit_photo(''))
         form.addLayout(row(btn('Choose image','image',self.choose_image),self.removeImage))
         self.imgForm=QWidget();im=QVBoxLayout(self.imgForm);im.setContentsMargins(0,0,0,0)

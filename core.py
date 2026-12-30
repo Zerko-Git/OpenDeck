@@ -5,6 +5,7 @@ from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
 ICONS=json.loads((HERE/'assets/codepoints.json').read_text())
+MAX_RADIUS=153
 COLORS=['#C3F676','#74DCCD','#7DBBFF','#B5A0FF','#F59EC3','#FFAC74','#F6D673','#E1E5EA']
 CONFIG=Path(os.environ.get('XDG_CONFIG_HOME') or Path.home()/'.config')/'opendeck'/'deck.json'
 MEDIA=CONFIG.parent/'images'
@@ -23,6 +24,8 @@ def save(deck,path=CONFIG):
         json.dump(deck,f,ensure_ascii=False,indent=2)
     os.replace(f.name,path)
 def migrate(d):
+    for b in d['buttons']:
+        if 'radius' in b:b['radius']=min(MAX_RADIUS,b['radius'])
     d.setdefault('gap',20)
     if 'screen' in d:return d
     cols,rows=d.pop('cols'),d.pop('rows')
