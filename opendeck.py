@@ -373,7 +373,7 @@ class Editor(QWidget):
         im.addLayout(row(label('Shift X',12,DIM),number('px',-5000,5000),None,label('Y',12,DIM),number('py',-5000,5000)))
         form.addWidget(self.imgForm)
         form.addSpacing(4);form.addWidget(label('Shell commands · one per line',12,DIM))
-        form.addWidget(entry('cmd','e.g. awt discord mute'))
+        form.addWidget(entry('cmd','e.g. playerctl play-pause'))
         self.toggle=QCheckBox('  Toggle on each press');self.toggle.toggled.connect(self.toggle_mode)
         form.addSpacing(5);form.addWidget(self.toggle)
         self.extra=QWidget();ev=QVBoxLayout(self.extra);ev.setContentsMargins(0,0,0,0);ev.setSpacing(8)

@@ -4,21 +4,19 @@
 
 The Android app is just **505 KiB**. It draws your deck locally and caches each custom image for the duration of the USB connection. Your commands stay on your PC. No Wi-Fi, account or cloud service required.
 
-## ON HYPRLAND? I HIGHLY RECOMMEND [AWT](https://github.com/Delta-GMDV/anything-with-terminal) FOR OPENDECK
+**On Hyprland, I recommend [AWT](https://github.com/Delta-GMDV/anything-with-terminal) for recording clicks and keyboard shortcuts.**
 
-**TURN CLICKS AND SHORTCUTS INTO ONE-TAP BUTTONS ON YOUR PHONE.**
+## Your first key
 
-For example, you can mute Discord from your phone while you’re playing a game on another workspace. Your mouse stays where it is.
+Click **Add key** and enter a command under **Shell commands**. Tap the button on your phone to run it on Linux.
 
-1. Install [Anything With Terminal](https://github.com/Delta-GMDV/anything-with-terminal#install) on your Linux PC.
-2. Run `awt+ discord mute` in a terminal and click the microphone in Discord once.
-3. In OpenDeck, add a key and enter `awt discord mute` under **Shell commands**.
+| Action | Command |
+| --- | --- |
+| Open your home folder | `xdg-open "$HOME"` |
+| Play or pause music | `playerctl play-pause` |
+| Mute or unmute your microphone | `wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle` |
 
-Now each tap clicks that microphone. Keep Discord open. You can also record a sequence of clicks, shortcuts and scrolling in AWT and trigger the whole thing with one tap.
-
-OpenDeck runs ordinary shell commands without AWT, too.
-
-Your first deck is empty. Click **Add key** or double-click the canvas to create your first button.
+Each command needs its corresponding tool installed on your PC.
 
 ![OpenDeck editor on first launch](preview.png)
 
@@ -56,7 +54,7 @@ The outline shows the area available to OpenDeck on the connected phone, includi
 
 Click the glyph to choose an icon. Use **Glyph** and **Background** to change the colors independently. Change glyph size and offsets in the inspector. **Choose image** imports a copy into the image cache. Shift-drag inside the key to position it, or use the image X/Y fields. Scale 100% fills the key, cropping where necessary. Turn on **Show glyph** for an icon over the image. Clear the label for an image-only key.
 
-Enter a shell command, for example `awt discord mute`. Enable **Toggle on each press** to choose a second glyph, label and command. Leave the second command blank to run the same command twice. Hold **Preview** to check the other state. **Test key** actually runs the command. For a single command, the toggle changes after a successful exit. Its indicator remembers what OpenDeck did, so changing the app outside OpenDeck can put it out of sync.
+Enable **Toggle on each press** to choose a second glyph, label and command. Leave the second command blank to run the same command twice. Hold **Preview** to check the other state. **Test key** actually runs the command. For a single command, the toggle changes after a successful exit. Its indicator remembers what OpenDeck did, so changing the app outside OpenDeck can put it out of sync.
 
 Commands run in your home directory in your default non-interactive shell with your user permissions. No terminal window opens. Programs waiting for a password or terminal input won't work. A single long-running command keeps its key busy until it exits.
 
