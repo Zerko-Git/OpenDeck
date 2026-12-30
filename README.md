@@ -4,7 +4,27 @@
 
 The Android app is just **505 KiB**. It draws your deck locally and caches each custom image for the duration of the USB connection. Your commands stay on your PC. No Wi-Fi, account or cloud service required.
 
-**On Hyprland, I recommend [AWT](https://github.com/Delta-GMDV/anything-with-terminal) for recording clicks and keyboard shortcuts.**
+## ON HYPRLAND? I RECOMMEND [AWT](https://github.com/Delta-GMDV/anything-with-terminal)
+
+Record clicks, keyboard shortcuts and scrolling, then replay them with one tap in OpenDeck.
+
+## Install with one command
+
+Run this as your desktop user with Git installed.
+
+```sh
+git clone https://github.com/Delta-GMDV/OpenDeck.git && ./OpenDeck/install.sh
+```
+
+The installer checks for Python, PySide6 and Android Debug Bridge (ADB). Only the system package manager uses sudo.
+
+| Distribution | Installer |
+| --- | --- |
+| Arch, CachyOS, Manjaro | pacman |
+| Debian, Ubuntu and derivatives | apt |
+| Fedora | dnf |
+
+If Debian or Ubuntu lacks PySide6 packages, OpenDeck installs Qt in its own Python environment. On other distributions, install the dependencies yourself and run `./install.sh`. To update an existing checkout, run `git pull --ff-only && ./install.sh` inside the OpenDeck folder and restart the app.
 
 ## Your first key
 
@@ -20,13 +40,7 @@ Each command needs its corresponding tool installed on your PC.
 
 ![OpenDeck editor on first launch](preview.png)
 
-## Start
-
-On CachyOS or Arch, install the dependencies with `sudo pacman -S --needed pyside6 android-tools` if needed. Then run this as your desktop user with Git installed.
-
-```sh
-git clone https://github.com/Delta-GMDV/OpenDeck.git && ./OpenDeck/install.sh
-```
+## Connect your phone
 
 The [Android APK](OpenDeck.apk) is included in the repository. Open **OpenDeck** from your application menu or run `~/.local/bin/opendeck`.
 
