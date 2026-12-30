@@ -164,7 +164,9 @@ class Canvas(QWidget):
         ev.accept()
     def mouseDoubleClickEvent(self,ev):
         if not self.hit(ev.position()) and ev.button()==Qt.LeftButton:
-            q=self.world(ev.position());self.action=None;self.e.add((round(q.x()-140),round(q.y()-110)))
+            q=self.world(ev.position());self.action=None
+            half=default_side(self.e.deck)/2
+            self.e.add((round(q.x()-half),round(q.y()-half)))
     def mousePressEvent(self,ev):
         self.anim.stop()
         p=ev.position();b=self.hit(p);self.anchor=p;self.origin=self.offset
@@ -317,7 +319,6 @@ class Editor(QWidget):
         self.gap.setToolTip('Spacing between snapped keys · 0 lets edges touch')
         self.magnet.setToolTip('Match edges, centers, spacing and sizes · Ctrl-drag to bypass')
         self.addKey=btn('Add key','plus',lambda:self.add(None),True)
-        self.addKey.setToolTip('New key · Ctrl+N')
         v.addLayout(row(label('Canvas',18,weight=650),self.screenLabel,None,self.mode,self.magnet,self.addKey))
         self.autoGap=QCheckBox('  Auto Gap')
         self.autoGap.setToolTip('Align to 6 columns and 3 rows · Gap sets the outer margin · Ctrl-drag to bypass')
@@ -325,10 +326,9 @@ class Editor(QWidget):
         self.sync_auto()
         v.addLayout(row(label('Gap'),self.gap,self.autoGap,None,btn('Place in order','layout-grid',self.arrange)))
         v.addSpacing(4);self.grid=Canvas(self);v.addWidget(self.grid,1);v.addSpacing(2)
-        self.saved=label('Saved locally',12,DIM)
-        v.addLayout(row(btn('Home','house',self.grid.home),btn('Set home','map-pin',self.set_home),None,btn('','zoom-out',lambda:self.grid.adjust_zoom(.8)),btn('','zoom-in',lambda:self.grid.adjust_zoom(1.25)),self.saved))
+        v.addLayout(row(btn('Home','house',self.grid.home),btn('Set home','map-pin',self.set_home),None,btn('','zoom-out',lambda:self.grid.adjust_zoom(.8)),btn('','zoom-in',lambda:self.grid.adjust_zoom(1.25))))
         right,panelBox=panel();right.setFixedWidth(340);base.addWidget(right)
-        panelBox.addLayout(row(label('Key settings',18,weight=650),None,label('Ctrl+N  New key',12,DIM)))
+        panelBox.addLayout(row(label('Key settings',18,weight=650)))
         scroll=QScrollArea();scroll.setWidgetResizable(True);scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         panelBox.addWidget(scroll);self.form=QWidget();scroll.setWidget(self.form)
         form=QVBoxLayout(self.form);form.setContentsMargins(0,4,7,0);form.setSpacing(9)
@@ -336,6 +336,7 @@ class Editor(QWidget):
         def entry(k,placeholder):
             if k.startswith('cmd'):
                 q=QPlainTextEdit();q.setPlaceholderText(placeholder)
+                q.setAccessibleName('Shell commands' if k=='cmd' else 'Commands to switch back')
                 q.setToolTip('One command per line · Use sleep 0.5 on its own line to pause')
                 q.setFixedHeight(90);q.setTabChangesFocus(True)
                 q.textChanged.connect(lambda:self.edit(k,q.toPlainText()))
@@ -372,7 +373,7 @@ class Editor(QWidget):
         im.addLayout(row(label('Scale %',12,DIM),number('zoom',1,1000),None,btn('Reset',None,self.reset_photo)))
         im.addLayout(row(label('Shift X',12,DIM),number('px',-5000,5000),None,label('Y',12,DIM),number('py',-5000,5000)))
         form.addWidget(self.imgForm)
-        form.addSpacing(4);form.addWidget(label('Shell commands · one per line',12,DIM))
+        form.addSpacing(4)
         form.addWidget(entry('cmd','e.g. playerctl play-pause'))
         self.toggle=QCheckBox('  Toggle on each press');self.toggle.toggled.connect(self.toggle_mode)
         form.addSpacing(5);form.addWidget(self.toggle)
@@ -397,7 +398,7 @@ class Editor(QWidget):
     def preview_key(self,value):
         self.preview=value;self.grid.update()
     def help(self):
-        QMessageBox.information(self,'OpenDeck','Canvas shortcuts\nCtrl+N   New key\nCtrl+C / X / V   Copy, cut, paste\nCtrl+D   Duplicate\nDel   Delete\nCtrl+Z   Undo\nCtrl+Y / Ctrl+Shift+Z   Redo\nHome   Return home\nEsc   Return to canvas or cancel drag\n\nEnable Android USB debugging and connect one phone with a data cable. Use Install APK to update, then Connect USB.\n\nThe frame shows the phone screen. Scrolling stops at the outermost keys. Zoom out to place keys beyond the frame. Drag empty space or right-drag anywhere to pan. Scroll vertically, Shift-scroll horizontally, Ctrl-scroll to zoom the editor. Swipe on Android to pan. Home returns to your start view.\n\nDrag keys by their center and resize from the dot. Double-click empty space to add. Shift-drag to move an image. Hold Ctrl while dragging a key to bypass snapping. Geometry uses 1,000 units per screen height.\n\nHold Preview to see the other toggle state. Test key runs the command as your user.')
+        QMessageBox.information(self,'OpenDeck','Canvas shortcuts\nCtrl+C / X / V   Copy, cut, paste\nCtrl+D   Duplicate\nDel   Delete\nCtrl+Z   Undo\nCtrl+Y / Ctrl+Shift+Z   Redo\nHome   Return home\nEsc   Return to canvas or cancel drag\n\nEnable Android USB debugging and connect one phone with a data cable. Use Install APK to update, then Connect USB.\n\nThe frame shows the phone screen. Scrolling stops at the outermost keys. Zoom out to place keys beyond the frame. Drag empty space or right-drag anywhere to pan. Scroll vertically, Shift-scroll horizontally, Ctrl-scroll to zoom the editor. Swipe on Android to pan. Home returns to your start view.\n\nDrag keys by their center and resize from the dot. Double-click empty space to add. Shift-drag to move an image. Hold Ctrl while dragging a key to bypass snapping. Geometry uses 1,000 units per screen height.\n\nHold Preview to see the other toggle state. Test key runs the command as your user.')
     def sync_auto(self):
         enabled=self.deck.get('auto_gap',False)
         with QSignalBlocker(self.autoGap):self.autoGap.setChecked(enabled)
@@ -421,7 +422,6 @@ class Editor(QWidget):
         self.select(self.selected);self.changed()
     def set_home(self):
         self.deck['home']=[round(self.grid.offset.x()),round(self.grid.offset.y())];self.changed()
-        self.info.setText('This view will open on the phone next time')
     def snapshot(self):
         return dict(self.deck,buttons=[b.copy() for b in self.deck['buttons']])
 
@@ -474,7 +474,6 @@ class Editor(QWidget):
                 else:self.info.setText('Key copied · Ctrl+V to paste')
         elif event.matches(QKeySequence.Paste):
             if self.copied:self.add(None,self.copied)
-        elif event.matches(QKeySequence.New):self.add(None)
         elif event.keyCombination()==QKeySequence('Ctrl+D')[0]:self.duplicate()
         elif event.key()==Qt.Key_Delete and not event.modifiers():self.remove()
         elif event.key()==Qt.Key_Home:self.grid.home()
@@ -486,8 +485,8 @@ class Editor(QWidget):
         self.record(group)
         self.rev+=1;self.grid.update()
         if self.grid.clamp(self.grid.offset)!=self.grid.offset:self.grid.pan(self.grid.offset)
-        try:save(self.deck);self.saved.setText('Saved locally')
-        except OSError as e:self.saved.setText('Save failed');self.info.setText(str(e))
+        try:save(self.deck)
+        except OSError as e:self.info.setText(f'Save failed · {e}')
         self.sync()
     def sync(self):
         if self.usb:self.usb.send(layout(self.deck,self.rev,self.busy))

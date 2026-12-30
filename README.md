@@ -28,7 +28,7 @@ If Debian or Ubuntu lacks PySide6 packages, OpenDeck installs Qt in its own Pyth
 
 ## Your first key
 
-Click **Add key** and enter a command under **Shell commands**. Tap the button on your phone to run it on Linux.
+Click **Add key** and type a command in the text box below **Corners**. Tap the button on your phone to run it on Linux.
 
 | Action | Command |
 | --- | --- |
@@ -64,7 +64,7 @@ The outline shows the area available to OpenDeck on the connected phone, includi
 | Choose the start position | Set home | Follows the desktop |
 | Zoom the editor | Ctrl-scroll or magnifying glass buttons | The phone stays at actual size |
 
-**Ctrl+N** puts a key near the center. Double-click empty space to choose the spot. Drag the corner dot to resize a key. New keys start square. **Place in order** arranges all keys in equal squares on the home screen. **Gap** sets the spacing for the whole deck and updates rows and columns that use the previous gap. Set it to zero for touching edges. **Snap** matches edges, centers and key sizes. **Grid** shows the grid. With Auto Gap on, it keeps the 6 × 3 cells visible. With Auto Gap off, it shows 50-unit steps. Turn off **Snap** to move and resize freely in either mode. Hold Ctrl while moving or resizing to temporarily ignore snapping. Keys can touch but can't overlap. Width, height, corner radius and position also accept exact values.
+**Add key** puts a key near the center. Double-click empty space to choose the spot. Drag the corner dot to resize a key. New keys start square. **Place in order** arranges all keys in equal squares on the home screen. **Gap** sets the spacing for the whole deck and updates rows and columns that use the previous gap. Set it to zero for touching edges. **Snap** matches edges, centers and key sizes. **Grid** shows the grid. With Auto Gap on, it keeps the 6 × 3 cells visible. With Auto Gap off, it shows 50-unit steps. Turn off **Snap** to move and resize freely in either mode. Hold Ctrl while moving or resizing to temporarily ignore snapping. Keys can touch but can't overlap. Width, height, corner radius and position also accept exact values.
 
 Click the glyph to choose an icon. Use **Glyph** and **Background** to change the colors independently. Change glyph size and offsets in the inspector. **Choose image** imports a copy into the image cache. Shift-drag inside the key to position it, or use the image X/Y fields. Scale 100% fills the key, cropping where necessary. Turn on **Show glyph** for an icon over the image. Clear the label for an image-only key.
 
@@ -82,7 +82,7 @@ Lucide font and icon names are bundled under the terms in assets/LUCIDE-LICENSE.
 
 ## Canvas shortcuts
 
-Press Esc to leave a text field or cancel a drag. Add key or Ctrl+N adds a key with a random glyph, Ctrl+D duplicates it and Del removes it. Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste keys within OpenDeck. The system clipboard stays untouched.
+Press Esc to leave a text field or cancel a drag. **Add key** adds a key with a random glyph, Ctrl+D duplicates it and Del removes it. Ctrl+C, Ctrl+X and Ctrl+V copy, cut and paste keys within OpenDeck. The system clipboard stays untouched.
 
 Ctrl+Z undoes a layout edit. Ctrl+Y or Ctrl+Shift+Z redoes it. History keeps the last 100 edits until you quit. Undo never runs or reverses shell commands.
 

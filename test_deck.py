@@ -18,6 +18,14 @@ def sample():
 app=od.start()
 empty=od.Editor()
 assert empty.deck['buttons']==[] and od.layout(empty.deck,0,set())['buttons']==[]
+empty.show();app.processEvents()
+QTest.mouseClick(empty.grid,Qt.LeftButton)
+assert not empty.deck['buttons']
+QTest.mouseDClick(empty.grid,Qt.LeftButton)
+assert len(empty.deck['buttons'])==1
+QTest.mouseDClick(empty.grid,Qt.LeftButton,pos=empty.grid.box(empty.selected).center().toPoint())
+assert len(empty.deck['buttons'])==1
+empty.remove();empty.hide()
 empty.addKey.click()
 assert len(empty.deck['buttons'])==1 and not empty.selected['cmd']
 empty.remove()
@@ -136,7 +144,8 @@ shortcut('Del');assert len(w.deck['buttons'])==n
 shortcut('Ctrl+Z');assert len(w.deck['buttons'])==n+1
 shortcut('Ctrl+Y');assert len(w.deck['buttons'])==n
 shortcut('Ctrl+D');shortcut('Ctrl+X');assert len(w.deck['buttons'])==n
-shortcut('Ctrl+N');assert len(w.deck['buttons'])==n+1
+shortcut('Ctrl+N');assert len(w.deck['buttons'])==n
+w.addKey.click();assert len(w.deck['buttons'])==n+1
 f=w.fields['label'];f.setFocus();f.selectAll();shortcut('Del')
 assert len(w.deck['buttons'])==n+1 and not f.text()
 shortcut('Ctrl+Z');assert f.text()=='New key'
