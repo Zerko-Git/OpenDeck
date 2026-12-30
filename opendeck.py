@@ -677,6 +677,12 @@ if __name__=='__main__':
     from PySide6.QtNetwork import QLocalServer,QLocalSocket
     app=start()
     app.setApplicationName('OpenDeck')
+    # Linux process monitors read comm independently of the Qt window title.
+    if sys.platform.startswith('linux'):
+        try:
+            Path('/proc/self/comm').write_text('OpenDeck')
+        except OSError:
+            pass  # The editor can still run without writable procfs.
     app.setDesktopFileName('opendeck')
     app.setQuitOnLastWindowClosed(False)
     runtime=Path(QStandardPaths.writableLocation(QStandardPaths.RuntimeLocation))
