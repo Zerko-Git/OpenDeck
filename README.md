@@ -4,7 +4,7 @@
 
 The Android app is just **2.04 MiB**. It draws your deck locally and caches each custom image for the duration of the USB connection. Your commands stay on your PC. No Wi-Fi, account or cloud service required.
 
-## ON HYPRLAND? I RECOMMEND [AWT](https://github.com/Delta-GMDV/anything-with-terminal)
+## ON HYPRLAND? I RECOMMEND [AWT](https://github.com/Zerko-Git/anything-with-terminal)
 
 Record clicks, keyboard shortcuts and scrolling, then replay them with one tap in OpenDeck.
 
@@ -13,7 +13,7 @@ Record clicks, keyboard shortcuts and scrolling, then replay them with one tap i
 Run this as your desktop user with Git installed.
 
 ```sh
-git clone https://github.com/Delta-GMDV/OpenDeck.git && ./OpenDeck/install.sh
+git clone https://github.com/Zerko-Git/OpenDeck.git && ./OpenDeck/install.sh
 ```
 
 The installer checks for Python, PySide6 and Android Debug Bridge (ADB). Only the system package manager uses sudo.
