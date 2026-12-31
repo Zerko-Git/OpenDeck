@@ -5,6 +5,8 @@ from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
 ICONS=json.loads((HERE/'assets/codepoints.json').read_text())
+SERPANTINUM=json.loads((HERE/'assets/serpantinum.json').read_text())
+ICONS.update(SERPANTINUM)
 MAX_RADIUS=153
 COLORS=['#C3F676','#74DCCD','#7DBBFF','#B5A0FF','#F59EC3','#FFAC74','#F6D673','#E1E5EA']
 CONFIG=Path(os.environ.get('XDG_CONFIG_HOME') or Path.home()/'.config')/'opendeck'/'deck.json'
@@ -165,6 +167,7 @@ def layout(d,rev,busy):
         q={k:b[k] for k in ('id','x','y','w','h','color','bg','gx','gy','size','radius','show','photo','zoom','px','py','toggle')}
         q.update(active=active,label=(b['altLabel'] if active else '') or b['label'],
           glyph=chr(ICONS.get(b['alt' if active else 'icon'],ICONS['zap'])),
+          nerd=b['alt' if active else 'icon'] in SERPANTINUM,
           enabled=bool(b['cmd'].strip()) and b['id'] not in busy)
         public.append(q)
     return dict(type='layout',rev=rev,home=d['home'],buttons=public)

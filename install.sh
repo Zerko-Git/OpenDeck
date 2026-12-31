@@ -13,7 +13,7 @@ fi
 install_dependencies
 mkdir -p "$root/assets" "$(dirname "$bin")" "$(dirname "$desktop")"
 install -m644 core.py opendeck.py icon.svg OpenDeck.apk "$root/"
-install -m644 assets/{lucide.ttf,codepoints.json,LUCIDE-LICENSE.txt} "$root/assets/"
+install -m644 assets/{lucide.ttf,symbols.ttf,codepoints.json,serpantinum.json,aliases.json} assets/*LICENSE.txt "$root/assets/"
 cat > "$bin" <<'LAUNCH'
 #!/bin/sh
 # OpenDeck launcher

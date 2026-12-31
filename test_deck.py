@@ -28,13 +28,23 @@ assert len(empty.deck['buttons'])==1
 empty.remove();empty.hide()
 empty.addKey.click()
 assert len(empty.deck['buttons'])==1 and not empty.selected['cmd']
+assert (empty.selected['bg'],empty.selected['color'])==('#2f2d36','#ffffff')
+status=empty.info.text()
 empty.remove()
+assert empty.info.text()==status
 assert not od.Editor().deck['buttons']
 od.save(sample())
 w=od.Editor()
 w.show()
 app.processEvents()
 assert len(w.deck['buttons'])==12
+assert w.selected is None and not w.form.isEnabled()
+w.select(w.deck['buttons'][0])
+QTest.mouseClick(w.grid,Qt.LeftButton,pos=od.QPoint(3,3))
+assert w.selected is None and not w.run.isEnabled()
+w.select(w.deck['buttons'][0])
+w.hide();w.restore();app.processEvents()
+assert w.selected is None
 assert sorted({k["y"] for k in w.deck["buttons"]})==[20,346,672]
 assert all(k["w"]==k["h"] for k in w.deck["buttons"])
 w.gap.setValue(0)
@@ -235,3 +245,32 @@ assert a.values['radius'].maximum()==a.sliders['radius'].maximum()==153
 a.values['radius'].setValue(200)
 assert a.selected['radius']==153
 assert od.migrate(dict(screen=[2264,1080],buttons=[dict(radius=500)]))['buttons'][0]['radius']==153
+for term in ('Discord','nf_fa_discord','nf-fa-discord','serpantinum discord'):
+    assert 'nf-fa-discord' in od.matching_icons(term)
+for term in ('github','gitlab','circle-euro-sign','chrome'):
+    assert od.ALIASES.get(term,term) in od.matching_icons(term)
+picker=od.Picker(w,'github')
+search=picker.findChild(od.QLineEdit)
+listing=picker.findChild(od.QListWidget)
+search.setText('nf_md_discord')
+assert listing.item(0).data(Qt.UserRole)=='nf-md-discord'
+search.setText('github')
+assert listing.item(0).data(Qt.UserRole)=='github'
+for name,cp in od.ICONS.items():
+    font=od.SYMBOLS if name in od.SERPANTINUM else od.LUCIDE
+    idx=font.glyphIndexesForString(chr(cp))[0]
+    assert idx and not font.pathForGlyph(idx).isEmpty(),name
+key=dict(a.selected,icon='github',alt='nf-md-discord',active=False,toggle=True)
+single=dict(a.deck,buttons=[key])
+assert not od.layout(single,1,set())['buttons'][0]['nerd']
+key['active']=True
+wire=od.layout(single,2,set())['buttons'][0]
+assert wire['nerd'] and ord(wire['glyph'])==od.ICONS['nf-md-discord']
+print('PASS: icon outlines, search and toggle fonts')
+assert not set(od.ALIASES).intersection(od.PICKABLE)
+assert set(od.ALIASES.values()) <= set(od.PICKABLE)
+logos=od.matching_icons('github')
+assert {'nf-fa-github','nf-md-github','nf-oct-mark-github','nf-seti-github','nf-dev-github-badge','nf-cod-github-inverted'} <= set(logos)
+assert od.matching_icons('nf_oct_mark_github')==['nf-oct-mark-github']
+assert all('nf-md-battery-'+str(i) in od.PICKABLE for i in [10,20,30,40])
+print('PASS: icon aliases and distinct variants')

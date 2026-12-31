@@ -38,12 +38,47 @@ def label(text,size=13,color='#f1f3f5',weight=500):
     l=QLabel(text);l.setTextFormat(Qt.PlainText)
     l.setStyleSheet(f'color:{color};font-size:{size}px;font-weight:{weight}')
     return l
+def draw_symbol(p,name,center,size,color):
+    font=SYMBOLS if name in SERPANTINUM else LUCIDE
+    index=font.glyphIndexesForString(chr(ICONS.get(name,ICONS['zap'])))[0]
+    path=font.pathForGlyph(index)
+    box=path.boundingRect()
+    if box.isEmpty():return
+    scale=size/max(box.width(),box.height())
+    p.save()
+    p.translate(center);p.scale(scale,scale);p.translate(-box.center())
+    p.fillPath(path,QColor(color))
+    p.restore()
+
 def glyph(name,size=20,color='#e3e5ea'):
     pix=QPixmap(size*2,size*2);pix.fill(Qt.transparent)
     p=QPainter(pix);p.setRenderHint(QPainter.Antialiasing)
-    f=QFont(FONT);f.setPixelSize(int(size*1.78));p.setFont(f);p.setPen(QColor(color))
-    p.drawText(pix.rect(),Qt.AlignCenter,chr(ICONS.get(name,ICONS['zap'])));p.end()
-    pix.setDevicePixelRatio(2);return QIcon(pix)
+    draw_symbol(p,name,QPointF(size,size),size*1.65,color)
+    p.end();pix.setDevicePixelRatio(2);return QIcon(pix)
+
+def search_text(name):
+    return re.sub(r'[^a-z0-9]+',' ',name.lower()).strip()
+
+ALIASES=json.loads((HERE/'assets/aliases.json').read_text())
+PICKABLE=[name for name in ICONS if name not in ALIASES]
+SEARCH_NAMES={n:search_text(n) for n in ICONS}
+
+def glyph_title(name):
+    label=re.sub(r'^nf-[^-]+-','',name).replace('-',' ').capitalize()
+    label=re.sub(r'github','GitHub',label,flags=re.I)
+    return f'{label} · {name}' if name in SERPANTINUM else f'{label} · Lucide'
+
+
+def matching_icons(text):
+    words=search_text(text).split()
+    if not words:return PICKABLE
+    results=[]
+    for name,key in SEARCH_NAMES.items():
+        terms=key+(' serpantinum nerd fonts' if name in SERPANTINUM else ' lucide')
+        if all(word in terms for word in words):results.append(name)
+    results.sort(key=lambda n:(not SEARCH_NAMES[n].endswith(' '.join(words)),len(n)))
+    return list(dict.fromkeys(ALIASES.get(n,n) for n in results))
+
 def btn(text,icon,fn,primary=False):
     b=QPushButton(text);b.setCursor(Qt.PointingHandCursor)
     if icon:b.setIcon(glyph(icon,18,'#15200a' if primary else '#dee2e9'))
@@ -82,7 +117,7 @@ class Picker(QDialog):
         v.addLayout(row(label('Choose a glyph',20,weight=700),None,cancel))
         self.cancelShortcut=QShortcut(QKeySequence('Esc'),self)
         self.cancelShortcut.activated.connect(self.reject)
-        search=QLineEdit();search.setPlaceholderText('Search 2,560 glyphs by name…');v.addWidget(search)
+        search=QLineEdit();search.setPlaceholderText(f'Search {len(PICKABLE):,} glyphs by name…');v.addWidget(search)
         grid=QListWidget();grid.setViewMode(QListView.IconMode);grid.setResizeMode(QListView.Adjust)
         grid.setMovement(QListView.Static);grid.setGridSize(QSize(57,53));grid.setIconSize(QSize(30,30))
         v.addWidget(grid)
@@ -92,10 +127,11 @@ class Picker(QDialog):
         def fill():
             for n in matched[grid.count():grid.count()+100]:
                 if n not in cache:cache[n]=glyph(n,30)
-                it=QListWidgetItem(cache[n],'');it.setData(Qt.UserRole,n);it.setToolTip(n);grid.addItem(it)
-                if n==current:it.setSelected(True)
+                it=QListWidgetItem(cache[n],'');it.setData(Qt.UserRole,n);it.setToolTip(glyph_title(n));grid.addItem(it)
+                if n==ALIASES.get(current,current):it.setSelected(True)
         def search_for(t):
-            grid.clear();matched[:]=[n for n in ICONS if t.strip().lower().replace(' ','-') in n]
+            with QSignalBlocker(grid.verticalScrollBar()):grid.clear()
+            matched[:]=matching_icons(t)
             fill();foot.setText(f'{len(matched)} glyphs   ·   Click to choose')
         def choose(it):
             self.name=it.data(Qt.UserRole);self.accept()
@@ -170,6 +206,7 @@ class Canvas(QWidget):
     def mousePressEvent(self,ev):
         self.anim.stop()
         p=ev.position();b=self.hit(p);self.anchor=p;self.origin=self.offset
+        if not b and ev.button()==Qt.LeftButton:self.e.select(None)
         if not b or ev.button()!=Qt.LeftButton:
             self.action='pan';self.setCursor(Qt.ClosedHandCursor);return
         self.e.select(b);self.old=b.copy();self.start=self.world(p)
@@ -268,10 +305,15 @@ class Canvas(QWidget):
                 p.drawPixmap(dest,pix,QRectF(pix.rect()))
         if on:p.fillPath(path,QColor(c.red(),c.green(),c.blue(),45))
         if b['show']:
-            f=QFont(FONT);f.setPixelSize(max(1,round(b['size']*k)));p.setFont(f);p.setPen(c)
-            g=chr(ICONS.get(b['alt' if on else 'icon'],ICONS['zap']))
-            glyphbox=QRectF(p.fontMetrics().tightBoundingRect(g))
-            p.drawText(r.center()+QPointF(b['gx'],b['gy'])*k-glyphbox.center(),g)
+            symbol=b['alt' if on else 'icon']
+            center=r.center()+QPointF(b['gx'],b['gy'])*k
+            if symbol in SERPANTINUM:
+                draw_symbol(p,symbol,center,b['size']*k,c)
+            else:
+                f=QFont(FONT);f.setPixelSize(max(1,round(b['size']*k)));p.setFont(f);p.setPen(c)
+                g=chr(ICONS.get(symbol,ICONS['zap']))
+                glyphbox=QRectF(p.fontMetrics().tightBoundingRect(g))
+                p.drawText(center-glyphbox.center(),g)
         name=(b['altLabel'] if on else '') or b['label']
         if name:
             f=QFont('Inter');f.setPixelSize(max(1,round(min(34,b['h']*.16)*k)));f.setWeight(QFont.DemiBold);p.setFont(f)
@@ -393,7 +435,7 @@ class Editor(QWidget):
         helpButton=btn('Setup','circle-help',self.help)
         main.addLayout(row(self.info,helpButton))
         self.past=[];self.future=[];self.previous=None;self.copied=None
-        self.select(next(iter(self.deck['buttons']),None));self.changed()
+        self.select(None);self.changed()
         self.grid.setFocus()
     def preview_key(self,value):
         self.preview=value;self.grid.update()
@@ -513,7 +555,7 @@ class Editor(QWidget):
     def paint_icons(self):
         b=self.selected
         for q,k in [(self.ic,'icon'),(self.alt,'alt')]:
-            q.setIcon(glyph(b[k],23,b['color']));q.setIconSize(QSize(21,21));q.setToolTip(b[k])
+            q.setIcon(glyph(b[k],23,b['color']));q.setIconSize(QSize(21,21));q.setToolTip(glyph_title(b[k]))
         for q,k,title in [(self.fgBtn,'color','Glyph'),(self.bgBtn,'bg','Background')]:
             pix=QPixmap(17,17);pix.fill(QColor(b[k]));q.setIcon(QIcon(pix));q.setText(title);q.setToolTip(b[k])
     def edit(self,k,val):
@@ -557,10 +599,11 @@ class Editor(QWidget):
     def add(self,xy,source=None):
         d=self.deck;g=d['gap']
         size=default_side(d)
-        used={key['icon'] for key in d['buttons']}
-        icon=secrets.choice([name for name in ICONS if name not in used] or list(ICONS))
+        used={ALIASES.get(key['icon'],key['icon']) for key in d['buttons']}
+        icon=secrets.choice([name for name in PICKABLE if name not in used] or PICKABLE)
         b=style(button(0,0,'New key',icon=icon,w=size,h=size))
         if source:b=dict(source,id=b['id'],active=False)
+        else:b.update(bg='#2f2d36',color='#ffffff')
         if xy is None:
             xy=(round(self.grid.offset.x()+self.grid.world_width()/2-b['w']/2),round(self.grid.offset.y()+500-b['h']/2))
         options=[xy]
@@ -588,7 +631,6 @@ class Editor(QWidget):
     def remove(self):
         b=self.selected
         if not b:return
-        self.info.setText('Key removed · Ctrl+Z to undo')
         self.deck['buttons'].remove(b);self.select(next(iter(self.deck['buttons']),None));self.changed()
     def connect_usb(self,install=False):
         if self.usb:
@@ -650,6 +692,7 @@ class Editor(QWidget):
         if reason in (QSystemTrayIcon.Trigger,QSystemTrayIcon.DoubleClick):
             self.restore()
     def restore(self):
+        self.select(None)
         if self.isMinimized():self.showNormal()
         else:self.show()
         self.raise_();self.activateWindow()
@@ -667,8 +710,11 @@ class Editor(QWidget):
         self.tray.hide()
 
 def start():
-    global FONT
+    global FONT,LUCIDE,SYMBOLS
     app=QApplication.instance() or QApplication(sys.argv)
+    LUCIDE=QRawFont(str(HERE/'assets/lucide.ttf'),128)
+    SYMBOLS=QRawFont(str(HERE/'assets/symbols.ttf'),128)
+    if not LUCIDE.isValid() or not SYMBOLS.isValid():raise RuntimeError('Missing icon font')
     FONT=QFontDatabase.applicationFontFamilies(QFontDatabase.addApplicationFont(str(HERE/'assets/lucide.ttf')))[0]
     app.setStyle('Fusion');app.setStyleSheet(STYLE)
     return app

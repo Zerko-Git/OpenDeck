@@ -19,12 +19,13 @@ import java.nio.charset.StandardCharsets;
 public class MainActivity extends Activity {
     private static final int LIME=0xffc3f676, BG=0xff121417, WHITE=0xfff1f3f5;
     private FrameLayout root;
-    private Typeface symbols;
+    private Typeface symbols,nerdSymbols;
     private volatile Session current;
     private final ExecutorService writes=Executors.newSingleThreadExecutor();
     private int dp(float x){return Math.round(x*getResources().getDisplayMetrics().density);}
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
+        nerdSymbols=Typeface.createFromAsset(getAssets(),"symbols.ttf");
         symbols=Typeface.createFromAsset(getAssets(),"lucide.ttf");
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if(android.os.Build.VERSION.SDK_INT<30){
@@ -131,10 +132,11 @@ public class MainActivity extends Activity {
         String id,glyph,label,image;
         int color,bg;
         float radius,size,gx,gy,zoom,px,py;
-        boolean active,show,enabled,toggle;
+        boolean active,show,enabled,toggle,nerd;
         Tile(JSONObject a)throws JSONException{
             int x=a.getInt("x"),y=a.getInt("y");
             rect=new RectF(x,y,x+a.getInt("w"),y+a.getInt("h"));
+            nerd=a.optBoolean("nerd",false);
             id=a.getString("id");glyph=a.getString("glyph");label=a.getString("label");image=a.getString("photo");
             color=Color.parseColor(a.getString("color"));bg=Color.parseColor(a.getString("bg"));
             radius=a.getInt("radius");size=a.getInt("size");gx=a.getInt("gx");gy=a.getInt("gy");
@@ -207,8 +209,13 @@ public class MainActivity extends Activity {
                 }
                 if(a.active){paint.setColor((a.color&0xffffff)|0x2d000000);c.drawRect(r,paint);}
                 if(a.show){
-                    paint.setTypeface(symbols);paint.setTextSize(a.size);paint.setTextAlign(Paint.Align.LEFT);
+                    paint.setTypeface(a.nerd?nerdSymbols:symbols);paint.setTextSize(a.size);paint.setTextAlign(Paint.Align.LEFT);
                     paint.getTextBounds(a.glyph,0,a.glyph.length(),bounds);fillColor(a.color);
+                    if(a.nerd){
+                        int extent=Math.max(bounds.width(),bounds.height());
+                        if(extent>0)paint.setTextSize(a.size*a.size/extent);
+                        paint.getTextBounds(a.glyph,0,a.glyph.length(),bounds);
+                    }
                     c.drawText(a.glyph,cx+a.gx-bounds.exactCenterX(),cy+a.gy-bounds.exactCenterY(),paint);paint.setShader(null);
                 }
                 if(!a.label.isEmpty()){

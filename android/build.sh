@@ -7,7 +7,7 @@ jar=${ANDROID_JAR:-"$ANDROID_HOME/platforms/android-35/android.jar"}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/classes" "$tmp/src" "$tmp/asset"
-cp assets/{lucide.ttf,LUCIDE-LICENSE.txt} "$tmp/asset/"
+cp assets/lucide.ttf assets/symbols.ttf assets/*LICENSE.txt "$tmp/asset/"
 "$tools/aapt2" compile --dir android/res -o "$tmp/res.zip"
 "$tools/aapt2" link -I "$jar" --manifest android/AndroidManifest.xml -A "$tmp/asset" --java "$tmp/src" -o "$tmp/base.apk" "$tmp/res.zip"
 javac --release 8 -cp "$jar:$tools/core-lambda-stubs.jar" -d "$tmp/classes" android/MainActivity.java "$tmp/src/io/opendeck/usb/R.java"

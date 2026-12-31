@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.opendeck.usb" android:versionCode="5" android:versionName="1.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.opendeck.usb" android:versionCode="6" android:versionName="1.0">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
     <application android:allowBackup="false" android:label="OpenDeck" android:icon="@drawable/icon" android:theme="@style/OpenDeckTheme">
         <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="sensorLandscape" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize">
